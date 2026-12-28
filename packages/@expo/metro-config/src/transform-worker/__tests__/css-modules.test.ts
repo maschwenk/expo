@@ -92,6 +92,27 @@ describe(convertLightningCssToReactNativeWebStyleSheet, () => {
       variables: { '--accent-color': '--a3Dm-a_accent-color' },
     });
   });
+
+  it(`sorts class names but keeps the order of composed classes`, () => {
+    const base = { name: 'a_base', composes: [], isReferenced: true };
+    const rounded = { name: 'a_rounded', composes: [], isReferenced: true };
+    const button = {
+      name: 'a_button',
+      composes: [
+        { type: 'local' as const, name: 'a_rounded' },
+        { type: 'local' as const, name: 'a_base' },
+      ],
+      isReferenced: false,
+    };
+
+    // `toEqual` ignores the order of keys, so compare the serialized output
+    const output = JSON.stringify(
+      convertLightningCssToReactNativeWebStyleSheet({ rounded, button, base }).styles
+    );
+    expect(output).toBe(
+      '{"base":"a_base","button":"a_button a_rounded a_base","rounded":"a_rounded"}'
+    );
+  });
 });
 
 describe(transformCssModuleWeb, () => {

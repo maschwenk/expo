@@ -91,8 +91,11 @@ export function convertLightningCssToReactNativeWebStyleSheet(
   const styles: Record<string, string> = {};
   const reactNativeWeb: Record<string, any> = {};
   const variables: Record<string, string> = {};
+  // Lightning CSS returns exports in a random order, which would change the output on every build
+  // See: https://github.com/parcel-bundler/lightningcss/issues/291
+  const entries = Object.entries(input).sort(([a], [b]) => (a < b ? -1 : 1));
   // e.g. { container: { name: 'ahs8IW_container', composes: [], isReferenced: false }, }
-  Object.entries(input).map(([key, value]) => {
+  entries.map(([key, value]) => {
     // order matters here
     let className = value.name;
 
